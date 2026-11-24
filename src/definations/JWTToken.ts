@@ -42,6 +42,7 @@ export interface IOIDCStateToken extends TokenPayload {
     nonce: string;
     customer: string;
     redirectTo?: string;
+    native: boolean;
 }
 
 export interface IUploadToken extends TokenPayload {

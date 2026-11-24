@@ -21,6 +21,7 @@ export * from './definations/JWTToken';
 export * from './definations/Authorisation';
 export * from './definations/ModulManifest';
 export * from './definations/ServerManifest';
+export * from './definations/Metadata';
 
 // ============================================================================
 // Requests & Responses

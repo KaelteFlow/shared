@@ -3,4 +3,5 @@ export interface IMetadata {
     manufacturingDate?: Date;
     model?: string;
     serialNumber?: string;
+    dynamicDetails: unknown[]; // TODO: Add dynamic fields
 }

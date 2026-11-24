@@ -2,6 +2,7 @@ export interface IAuthCheckMailBody {
     email: string;
     redirectTo?: string;
     captcha: string;
+    native: boolean;
 }
 
 export interface IAuthPasswordBody {
