@@ -47,7 +47,7 @@ jobs:
         env:
           GITEA_SERVER: ${{ github.server_url }}
           REPO_OWNER: ${{ github.repository_owner }}
-          AUTH_TOKEN: ${{ secrets.GITEA_TOKEN || secrets.NODE_AUTH_TOKEN || secrets.GITHUB_TOKEN }}
+          AUTH_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
         run: |
           REGISTRY_URL="${GITEA_SERVER}/api/packages/${REPO_OWNER}/npm/"
           REGISTRY_NO_PROTO=$(echo "${REGISTRY_URL}" | sed -E 's|^https?://|//|')
