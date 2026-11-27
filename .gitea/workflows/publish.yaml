@@ -25,11 +25,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: Enable pnpm
-        run: corepack enable && corepack prepare pnpm@9 --activate
+      - name: Enable npm
+        run: corepack enable && corepack prepare npm@9 --activate
 
       - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
+        run: npm install --frozen-lockfile
 
       - name: Sync Version from Git Tag
         if: startsWith(github.ref, 'refs/tags/')
@@ -41,7 +41,7 @@ jobs:
           npm version "$VERSION" --no-git-tag-version --allow-same-version
 
       - name: Build Package
-        run: pnpm run build
+        run: npm run build
 
       - name: Configure Gitea NPM Registry
         env:
@@ -58,4 +58,4 @@ jobs:
 
       - name: Publish Package to Gitea Registry
         # Bei Angular-Library ggf. mit: working-directory: dist/<lib-name>
-        run: pnpm publish --no-git-checks
+        run: npm publish --no-git-checks
