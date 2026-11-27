@@ -46,7 +46,7 @@ jobs:
           cp ~/.npmrc .npmrc
 
       - name: Install Dependencies
-        run: npm install --frozen-lockfile
+        run: npm install
 
       - name: Sync Version from Git Tag
         if: startsWith(github.ref, 'refs/tags/')
