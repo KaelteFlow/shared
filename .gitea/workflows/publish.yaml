@@ -1,0 +1,61 @@
+name: Build and Publish Package
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - '[0-9]*.[0-9]*.[0-9]*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Build & Publish to Gitea Package Registry
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable pnpm
+        run: corepack enable && corepack prepare pnpm@9 --activate
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Sync Version from Git Tag
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          echo "Setting package version to: $VERSION"
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+
+      - name: Build Package
+        run: pnpm run build
+
+      - name: Configure Gitea NPM Registry
+        env:
+          SERVER_URL: ${{ github.server_url }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          AUTH_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
+        run: |
+          REGISTRY_URL="${SERVER_URL}/api/packages/${REPO_OWNER}/npm/"
+          REGISTRY_NO_PROTO="${REGISTRY_URL#*:}"   # -> //host/api/packages/owner/npm/
+          {
+            echo "@kaelteflow:registry=${REGISTRY_URL}"
+            echo "${REGISTRY_NO_PROTO}:_authToken=${AUTH_TOKEN}"
+          } > ~/.npmrc
+
+      - name: Publish Package to Gitea Registry
+        # Bei Angular-Library ggf. mit: working-directory: dist/<lib-name>
+        run: pnpm publish --no-git-checks
