@@ -28,21 +28,6 @@ jobs:
       - name: Enable npm
         run: corepack enable && corepack prepare npm@9 --activate
 
-      - name: Install Dependencies
-        run: npm install --frozen-lockfile
-
-      - name: Sync Version from Git Tag
-        if: startsWith(github.ref, 'refs/tags/')
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          VERSION="${TAG#v}"
-          echo "Setting package version to: $VERSION"
-          npm version "$VERSION" --no-git-tag-version --allow-same-version
-
-      - name: Build Package
-        run: npm run build
-
       - name: Configure Gitea NPM Registry
         env:
           GITEA_SERVER: ${{ github.server_url }}
@@ -59,6 +44,21 @@ jobs:
           echo "always-auth=true" >> ~/.npmrc
           
           cp ~/.npmrc .npmrc
+
+      - name: Install Dependencies
+        run: npm install --frozen-lockfile
+
+      - name: Sync Version from Git Tag
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          echo "Setting package version to: $VERSION"
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+
+      - name: Build Package
+        run: npm run build
 
       - name: Publish Package to Gitea Registry
         # Bei Angular-Library ggf. mit: working-directory: dist/<lib-name>
