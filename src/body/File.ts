@@ -1,3 +1,4 @@
+import {FilePurpose} from "../definations/File";
 import {ICompleteFileUploadPart} from "../definations/File";
 
 export interface ICreateFileUploadBody {
@@ -5,6 +6,8 @@ export interface ICreateFileUploadBody {
     type: string;
     size: number;
     hash: string;
+    /** Purpose of the upload (temporary until attached to its owner). */
+    purpose?: FilePurpose;
 }
 
 export interface ICompleteFileUploadBody {

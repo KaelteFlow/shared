@@ -1,6 +1,6 @@
 import {IFineGradedScope} from "./Scopes";
 
-export type TokenType = "invite" | "session" | "password-reset" | "email-otp" | "web-authn" | "oidc-state" | "upload" | "file";
+export type TokenType = "invite" | "session" | "password-reset" | "email-otp" | "web-authn" | "web-authn-registration" | "oidc-state" | "upload" | "file";
 export interface TokenPayload {
     type: TokenType;
 
@@ -34,6 +34,11 @@ export interface IEmailOTPToken extends TokenPayload {
 
 export interface IWebAuthnToken extends TokenPayload {
     type: "web-authn";
+    challenge: string;
+}
+
+export interface IWebAuthnRegistrationToken extends TokenPayload {
+    type: "web-authn-registration";
     challenge: string;
 }
 
