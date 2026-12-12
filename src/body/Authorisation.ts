@@ -19,7 +19,6 @@ export interface IAuthCodeBody {
 export interface IAuthCodeConfirmBody {
     token: string;
     code: string;
-    captcha: string;
 }
 
 export interface IAuthPasswordResetBody {

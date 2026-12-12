@@ -30,6 +30,12 @@ export * from './definations/Role';
 export * from './definations/Metadata';
 
 // ============================================================================
+// License & push
+// ============================================================================
+export * from './license/license.types';
+export * from './license/license.utils';
+
+// ============================================================================
 // Requests & Responses
 // ============================================================================
 export * from './body/Authorisation';
