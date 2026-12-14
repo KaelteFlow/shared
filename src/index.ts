@@ -34,6 +34,7 @@ export * from './definations/Metadata';
 // ============================================================================
 export * from './license/license.types';
 export * from './license/license.utils';
+export * from './notifications/notification.types';
 
 // ============================================================================
 // Requests & Responses

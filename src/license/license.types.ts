@@ -2,6 +2,8 @@
 // License, server identity and push – shared by app (frontend) and server (backend)
 // =============================================================================
 
+import {IDefaultResponse} from "../responses/helper/DefaultResponse";
+
 export type LimitKind = 'users' | 'customers' | 'objects';
 export const LimitKinds: readonly LimitKind[] = ['users', 'customers', 'objects'];
 
@@ -107,7 +109,7 @@ export interface LicenseReadOnlyErrorDto {
     message: string;
 }
 
-/** POST /v1/push/devices */
+/** POST /v1/account/push-devices */
 export interface RegisterDeviceDto {
     token: string;
     platform: 'android' | 'ios' | 'web';
@@ -116,8 +118,40 @@ export interface RegisterDeviceDto {
 
 export const PushPlatforms: readonly RegisterDeviceDto['platform'][] = ['android', 'ios', 'web'];
 
-/** Answer of POST /v1/push/devices if push is not available (otherwise 204). */
+/** Answer of POST /v1/account/push-devices if push is not available (otherwise 204). */
 export interface PushUnavailableDto { available: false; }
+
+/** Push device of the own account (GET /v1/account/push-devices). The token itself is never returned. */
+export interface IAccountPushDevice {
+    _id: string;
+    platform: RegisterDeviceDto['platform'];
+    appVersion?: string;
+    /** first registration */
+    createdAt: Date;
+    /** last registration (the app registers again after every login) */
+    updatedAt?: Date;
+}
+
+/** POST /v1/account/push-devices/test: test notification to all devices of the own account */
+export interface PushTestResultDto {
+    /** queued by the push gateway (delivered in the background) */
+    queued: boolean;
+    /** number of devices the gateway sends to */
+    targeted: number;
+    /** sent directly: accepted by Firebase */
+    sent?: number;
+    /** sent directly: refused by Firebase */
+    failed?: number;
+    /** Firebase error reasons with counts */
+    errors?: Record<string, number>;
+}
+
+/** GET /v1/account/push-devices: `pushAvailable` = push usable on this server (license feature) */
+export interface AccountPushDevicesResponse extends IDefaultResponse<IAccountPushDevice[]> {
+    pushAvailable: boolean;
+}
+
+export type PushTestResponse = IDefaultResponse<PushTestResultDto>;
 
 /** Android notification channel the server sends with. */
 export const PUSH_ANDROID_CHANNEL_ID = 'kaelteflow-default';
