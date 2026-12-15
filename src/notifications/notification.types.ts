@@ -5,6 +5,9 @@
 
 import {IDefaultResponse} from "../responses/helper/DefaultResponse";
 
+/** Realtime channel: the notifications of the account have changed (only a hint, without content). Key = id of the account */
+export const NOTIFICATION_CHANNEL = "core/notifications";
+
 /** Kind of notification a user can switch on / off (registered by the core and by modules). */
 export interface INotificationCategory {
     /** unique, e.g. `toolpool.packlist-morning` (modules: prefixed with their id) */

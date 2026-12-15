@@ -13,6 +13,8 @@ export enum Scope {
     INVITE_ACCOUNTS = "INVITE_ACCOUNTS",
     /** Edit the own profile (name, phone, ...) - only the own account, nothing else */
     PUT_OWN_ACCOUNT = "PUT_OWN_ACCOUNT",
+    /** Maintain the qualification list (e.g. "Fortbildung Hebebühnen") – own company only. Assigning needs PUT_ACCOUNTS */
+    MANAGE_QUALIFICATIONS = "MANAGE_QUALIFICATIONS",
     POST_CUSTOMERS = "POST_CUSTOMERS", GET_CUSTOMERS = "GET_CUSTOMERS", PUT_CUSTOMERS = "PUT_CUSTOMERS", DELETE_CUSTOMERS = "DELETE_CUSTOMERS",
     /** Change the quotas (accounts, contacts, objects, ...) of a customer */
     MANAGE_CUSTOMER_LIMITS = "MANAGE_CUSTOMER_LIMITS",
@@ -32,6 +34,9 @@ export enum Scope {
     POST_ROLES = "POST_ROLES", GET_ROLES = "GET_ROLES", PUT_ROLES = "PUT_ROLES", DELETE_ROLES = "DELETE_ROLES",
     GET_PERMISSIONS = "GET_PERMISSIONS", PUT_PERMISSIONS = "PUT_PERMISSIONS",
     MANAGE_SSO = "MANAGE_SSO",
+
+    /** See the synchronizations of all devices, start and repeat them – own company only */
+    MANAGE_SYNCHRONIZATIONS = "MANAGE_SYNCHRONIZATIONS",
 
     // Permissions of modules (e.g. the Tool Pool) are not part of the core – modules register them, see `registerScopeDefinitions`
 
@@ -84,6 +89,7 @@ const accountCtx: ScopeFlags[] = ["customer", "user"];
 /** Scopes of the core. Modules add theirs with `registerScopeDefinitions`. */
 export const CoreScopeDefinitions: IScopeDefinition[] = [
     { scope: Scope.ADMINISTRATOR, label: "Super-Administrator (alle Rechte)", group: "System", contexts: [] },
+    { scope: Scope.MANAGE_SYNCHRONIZATIONS, label: "Synchronisierungen aller Geräte anzeigen, anstoßen & wiederholen (nur eigene Firma)", group: "System", contexts: [] },
 
     { scope: Scope.GET_ACCOUNTS, label: "Accounts & Kontakte anzeigen", group: "Accounts", contexts: accountCtx },
     { scope: Scope.GET_USER_CALENDARS, label: "Kalender anderer Mitarbeiter anzeigen", group: "Accounts", contexts: accountCtx },
@@ -92,6 +98,7 @@ export const CoreScopeDefinitions: IScopeDefinition[] = [
     { scope: Scope.PUT_ACCOUNTS, label: "Accounts bearbeiten", group: "Accounts", contexts: accountCtx },
     { scope: Scope.PUT_OWN_ACCOUNT, label: "Eigenen Account (Profil) bearbeiten", group: "Accounts", contexts: ["customer"] },
     { scope: Scope.DELETE_ACCOUNTS, label: "Accounts löschen", group: "Accounts", contexts: accountCtx },
+    { scope: Scope.MANAGE_QUALIFICATIONS, label: "Qualifikationen (Auswahlliste) verwalten (nur eigene Firma)", group: "Accounts", contexts: [] },
 
     { scope: Scope.GET_ROLES, label: "Gruppen anzeigen", group: "Rechteverwaltung", contexts: anyCtx },
     { scope: Scope.POST_ROLES, label: "Gruppen anlegen", group: "Rechteverwaltung", contexts: anyCtx },
