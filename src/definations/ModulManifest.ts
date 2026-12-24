@@ -21,13 +21,35 @@ export interface IModulManifest {
 
 export interface IModulManifestWithDownload extends IModulManifest {
     downloadUrl: string;
+    /** SHA-256 of `frontend.zip` */
     hash: string;
+    /** Signature of the license server (`kf-module+jwt`), missing = unsigned module */
+    signature?: string;
 }
 
 export interface IModulIntegrity {
     id: string;
     version: string;
     algorithm: "sha256" | string;
-    createdAt: Date | string;
+    createdAt?: Date | string;
     files: Record<string, string>;
+    /** SHA-256 of the `integrity.json` inside `frontend.zip` */
+    frontendIntegrity?: string;
+    /** Signature of the license server (`kf-module+jwt`). It contains all hashes itself, `files` only counts without it. */
+    signature?: string;
+}
+
+/**
+ * Why a module was not loaded: `unsigned` = no signature and the license doesn't allow it, `signature` = signature invalid,
+ * `files` = files changed, missing or unknown, `invalid` = manifest or integrity file unusable
+ */
+export type ModuleRejectionReason = "unsigned" | "signature" | "files" | "invalid";
+
+/** Installed module the server didn't load (administration) */
+export interface IRejectedModule {
+    id: string;
+    name?: string;
+    version?: string;
+    reason: ModuleRejectionReason;
+    message: string;
 }

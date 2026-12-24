@@ -20,6 +20,10 @@ export interface INotificationCategory {
     defaultEnabled?: boolean;
     /** push to the phone by default (default `true`) */
     defaultPush?: boolean;
+    /** No switch for e-mails, e.g. because the category sends its own ones */
+    noEmail?: boolean;
+    /** also as e-mail by default (default `false`) */
+    defaultEmail?: boolean;
     /** only shown to users with one of these permissions (the server sends anyway only where it applies) */
     requiredScopes?: string[];
 }
@@ -51,17 +55,22 @@ export interface AccountNotificationsResponse extends IDefaultResponse<IAccountN
 export interface INotificationSetting extends INotificationCategory {
     enabled: boolean;
     push: boolean;
+    /** also as e-mail, always `false` if the category offers none */
+    email: boolean;
 }
 
 /** GET /v1/account/notification-settings */
 export interface NotificationSettingsResponse extends IDefaultResponse<INotificationSetting[]> {
     /** push usable on this server (license) */
     pushAvailable: boolean;
+    /** e-mails usable: a mail server is set up and the account has an address (missing on older servers) */
+    emailAvailable?: boolean;
 }
 
 /** PUT /v1/account/notification-settings */
 export interface UpdateNotificationSettingsBody {
-    settings: { category: string; enabled: boolean; push: boolean }[];
+    /** without `email` (older apps) the saved value stays */
+    settings: { category: string; enabled: boolean; push: boolean; email?: boolean }[];
 }
 
 /** PUT /v1/account/notifications/read – without `ids`: all */

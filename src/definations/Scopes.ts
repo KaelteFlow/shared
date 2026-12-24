@@ -15,6 +15,8 @@ export enum Scope {
     PUT_OWN_ACCOUNT = "PUT_OWN_ACCOUNT",
     /** Maintain the qualification list (e.g. "Fortbildung Hebebühnen") – own company only. Assigning needs PUT_ACCOUNTS */
     MANAGE_QUALIFICATIONS = "MANAGE_QUALIFICATIONS",
+    /** Certificates of qualifications (may contain sensitive data) – own company only; the employee always sees his own */
+    GET_QUALIFICATION_FILES = "GET_QUALIFICATION_FILES",
     POST_CUSTOMERS = "POST_CUSTOMERS", GET_CUSTOMERS = "GET_CUSTOMERS", PUT_CUSTOMERS = "PUT_CUSTOMERS", DELETE_CUSTOMERS = "DELETE_CUSTOMERS",
     /** Change the quotas (accounts, contacts, objects, ...) of a customer */
     MANAGE_CUSTOMER_LIMITS = "MANAGE_CUSTOMER_LIMITS",
@@ -29,6 +31,18 @@ export enum Scope {
     MANAGE_SYSTEM_TYPES = "MANAGE_SYSTEM_TYPES",
     /** Capture / complete / correct protocols – own company only (customers read completed protocols) */
     POST_PROTOCOLS = "POST_PROTOCOLS",
+    /** Manufacturers and suppliers (master data, own company only): view / create + edit / delete + merge */
+    GET_PARTNERS = "GET_PARTNERS",
+    MANAGE_PARTNERS = "MANAGE_PARTNERS",
+    DELETE_PARTNERS = "DELETE_PARTNERS",
+
+    // Tickets (Vorgänge) – for now only the own company (without context)
+    GET_TICKETS = "GET_TICKETS", POST_TICKETS = "POST_TICKETS", PUT_TICKETS = "PUT_TICKETS", DELETE_TICKETS = "DELETE_TICKETS",
+    /**
+     * Office: finish (Erledigt / Storniert) and reopen tickets, take back a "fertig gemeldet". Only these accounts get
+     * the automatic notifications of the tickets (push, bell, morning overview) – technicians are informed by the office.
+     */
+    CLOSE_TICKETS = "CLOSE_TICKETS",
 
     // Groups (roles) & permissions
     POST_ROLES = "POST_ROLES", GET_ROLES = "GET_ROLES", PUT_ROLES = "PUT_ROLES", DELETE_ROLES = "DELETE_ROLES",
@@ -37,6 +51,15 @@ export enum Scope {
 
     /** See the synchronizations of all devices, start and repeat them – own company only */
     MANAGE_SYNCHRONIZATIONS = "MANAGE_SYNCHRONIZATIONS",
+    /** Read the audit log (who changed what) – own company only */
+    GET_AUDIT_LOG = "GET_AUDIT_LOG",
+    /** All central settings of the server – own company only. The following ones only allow a part of them. */
+    MANAGE_SETTINGS = "MANAGE_SETTINGS",
+    MANAGE_COMPANY_SETTINGS = "MANAGE_COMPANY_SETTINGS",
+    MANAGE_MAIL_SETTINGS = "MANAGE_MAIL_SETTINGS",
+    MANAGE_SECURITY_SETTINGS = "MANAGE_SECURITY_SETTINGS",
+    MANAGE_TICKET_SETTINGS = "MANAGE_TICKET_SETTINGS",
+    MANAGE_SYSTEM_SETTINGS = "MANAGE_SYSTEM_SETTINGS",
 
     // Permissions of modules (e.g. the Tool Pool) are not part of the core – modules register them, see `registerScopeDefinitions`
 
@@ -79,6 +102,8 @@ export interface IScopeDefinition {
     group: string;
     /** Context types for which this scope makes sense (UI hint only). */
     contexts: ScopeFlags[];
+    /** Opens the page "Server-Einstellungen" (at least a part of it) */
+    settings?: boolean;
     /** Id of the module that registered the scope (missing = core) */
     module?: string;
 }
@@ -89,7 +114,16 @@ const accountCtx: ScopeFlags[] = ["customer", "user"];
 /** Scopes of the core. Modules add theirs with `registerScopeDefinitions`. */
 export const CoreScopeDefinitions: IScopeDefinition[] = [
     { scope: Scope.ADMINISTRATOR, label: "Super-Administrator (alle Rechte)", group: "System", contexts: [] },
+    { scope: Scope.GET_AUDIT_LOG, label: "Audit-Protokoll anzeigen (nur eigene Firma)", group: "System", contexts: [] },
     { scope: Scope.MANAGE_SYNCHRONIZATIONS, label: "Synchronisierungen aller Geräte anzeigen, anstoßen & wiederholen (nur eigene Firma)", group: "System", contexts: [] },
+
+    // Every one opens the page "Server-Einstellungen", it only shows the areas that are allowed
+    { scope: Scope.MANAGE_SETTINGS, label: "Alle Server-Einstellungen (nur eigene Firma)", group: "Server-Einstellungen", contexts: [], settings: true },
+    { scope: Scope.MANAGE_COMPANY_SETTINGS, label: "Firma & Erscheinungsbild (nur eigene Firma)", group: "Server-Einstellungen", contexts: [], settings: true },
+    { scope: Scope.MANAGE_MAIL_SETTINGS, label: "E-Mail: Mailserver & Absender (nur eigene Firma)", group: "Server-Einstellungen", contexts: [], settings: true },
+    { scope: Scope.MANAGE_TICKET_SETTINGS, label: "Vorgänge & Postfächer (nur eigene Firma)", group: "Server-Einstellungen", contexts: [], settings: true },
+    { scope: Scope.MANAGE_SECURITY_SETTINGS, label: "Sicherheit: Captcha & Anfragelimits (nur eigene Firma)", group: "Server-Einstellungen", contexts: [], settings: true },
+    { scope: Scope.MANAGE_SYSTEM_SETTINGS, label: "System & Zeitpläne, inkl. Aufbewahrung des Audit-Protokolls (nur eigene Firma)", group: "Server-Einstellungen", contexts: [], settings: true },
 
     { scope: Scope.GET_ACCOUNTS, label: "Accounts & Kontakte anzeigen", group: "Accounts", contexts: accountCtx },
     { scope: Scope.GET_USER_CALENDARS, label: "Kalender anderer Mitarbeiter anzeigen", group: "Accounts", contexts: accountCtx },
@@ -97,8 +131,9 @@ export const CoreScopeDefinitions: IScopeDefinition[] = [
     { scope: Scope.INVITE_ACCOUNTS, label: "Plattformzugang gewähren / einladen", group: "Accounts", contexts: accountCtx },
     { scope: Scope.PUT_ACCOUNTS, label: "Accounts bearbeiten", group: "Accounts", contexts: accountCtx },
     { scope: Scope.PUT_OWN_ACCOUNT, label: "Eigenen Account (Profil) bearbeiten", group: "Accounts", contexts: ["customer"] },
-    { scope: Scope.DELETE_ACCOUNTS, label: "Accounts löschen", group: "Accounts", contexts: accountCtx },
+    { scope: Scope.DELETE_ACCOUNTS, label: "Accounts deaktivieren & reaktivieren", group: "Accounts", contexts: accountCtx },
     { scope: Scope.MANAGE_QUALIFICATIONS, label: "Qualifikationen (Auswahlliste) verwalten (nur eigene Firma)", group: "Accounts", contexts: [] },
+    { scope: Scope.GET_QUALIFICATION_FILES, label: "Qualifikationsnachweise einsehen & prüfen (vertraulich, nur eigene Firma)", group: "Accounts", contexts: [] },
 
     { scope: Scope.GET_ROLES, label: "Gruppen anzeigen", group: "Rechteverwaltung", contexts: anyCtx },
     { scope: Scope.POST_ROLES, label: "Gruppen anlegen", group: "Rechteverwaltung", contexts: anyCtx },
@@ -131,6 +166,15 @@ export const CoreScopeDefinitions: IScopeDefinition[] = [
     { scope: Scope.DELETE_UNITS, label: "Bauteile löschen (nur eigene Firma)", group: "Anlagen", contexts: [] },
     { scope: Scope.MANAGE_SYSTEM_TYPES, label: "Anlagenarten, Bauteiltypen & Felder verwalten", group: "Anlagen", contexts: [] },
     { scope: Scope.POST_PROTOCOLS, label: "Protokolle erfassen & abschließen (nur eigene Firma)", group: "Anlagen", contexts: [] },
+    { scope: Scope.GET_PARTNERS, label: "Hersteller & Lieferanten anzeigen (nur eigene Firma)", group: "Hersteller & Lieferanten", contexts: [] },
+    { scope: Scope.MANAGE_PARTNERS, label: "Hersteller & Lieferanten anlegen & bearbeiten (nur eigene Firma)", group: "Hersteller & Lieferanten", contexts: [] },
+    { scope: Scope.DELETE_PARTNERS, label: "Hersteller & Lieferanten löschen & zusammenführen (nur eigene Firma)", group: "Hersteller & Lieferanten", contexts: [] },
+
+    { scope: Scope.GET_TICKETS, label: "Vorgänge anzeigen (nur eigene Firma)", group: "Vorgänge", contexts: [] },
+    { scope: Scope.POST_TICKETS, label: "Vorgänge anlegen (nur eigene Firma)", group: "Vorgänge", contexts: [] },
+    { scope: Scope.PUT_TICKETS, label: "Vorgänge bearbeiten & Status ändern (nur eigene Firma)", group: "Vorgänge", contexts: [] },
+    { scope: Scope.DELETE_TICKETS, label: "Vorgänge löschen (nur eigene Firma)", group: "Vorgänge", contexts: [] },
+    { scope: Scope.CLOSE_TICKETS, label: "Vorgänge abschließen & abrechnen – Büro (nur eigene Firma; nur diese Accounts bekommen automatische Benachrichtigungen zu Vorgängen)", group: "Vorgänge", contexts: [] },
 
     { scope: Scope.GET_FILES, label: "Dateien anzeigen", group: "Dateien", contexts: anyCtx },
     { scope: Scope.POST_FILES, label: "Dateien hochladen", group: "Dateien", contexts: anyCtx },

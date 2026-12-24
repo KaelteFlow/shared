@@ -4,20 +4,26 @@
 
 import {IDefaultResponse} from "../responses/helper/DefaultResponse";
 
-export type LimitKind = 'users' | 'customers' | 'objects';
-export const LimitKinds: readonly LimitKind[] = ['users', 'customers', 'objects'];
+/** License feature: work without connection in the apps (exe, Android). Has to be registered in the license worker (`LICENSE_FEATURES`). */
+export const OFFLINE_FEATURE = 'offline';
+
+export type LimitKind = 'users' | 'customers' | 'objects' | 'offlineDevices';
+export const LimitKinds: readonly LimitKind[] = ['users', 'customers', 'objects', 'offlineDevices'];
 
 export interface LicenseLimits {
     /** active internal accounts (own company, with login) */
     maxUsers?: number;
     maxCustomers?: number;
     maxObjects?: number;
+    /** devices with an assigned offline license (feature `offline`) */
+    maxOfflineDevices?: number;
 }
 
 export interface LicenseUsage {
     users: number;
     customers: number;
     objects: number;
+    offlineDevices: number;
 }
 
 /** Key of `LicenseLimits` for a limit kind. */
@@ -25,6 +31,7 @@ export const LIMIT_KEYS: Record<LimitKind, keyof LicenseLimits> = {
     users: 'maxUsers',
     customers: 'maxCustomers',
     objects: 'maxObjects',
+    offlineDevices: 'maxOfflineDevices',
 };
 
 /** Server side license state */
@@ -100,6 +107,13 @@ export interface LicenseLimitErrorDto {
     kind: LimitKind;
     limit: number;
     current: number;
+    message: string;
+}
+
+/** 403 `LICENSE_FEATURE_MISSING`: the license doesn't contain the feature (e.g. `tickets`). */
+export interface LicenseFeatureErrorDto {
+    code: 'LICENSE_FEATURE_MISSING';
+    feature: string;
     message: string;
 }
 

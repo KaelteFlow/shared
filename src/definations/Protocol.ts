@@ -30,6 +30,25 @@ export interface IProtocolType {
     unitTypes?: string[];
     /** Test interval in months (e.g. 12) – next due date = last completed protocol + interval */
     intervalMonths?: number;
+    /**
+     * Suggested in tickets for systems of these Anlagenarten (system type ids, empty = every system).
+     * Only used together with `ticketTypes`.
+     */
+    systemTypes?: string[];
+    /** Suggested in tickets of these types (ticket type keys, e.g. "maintenance"; empty = never suggested) */
+    ticketTypes?: string[];
+}
+
+/**
+ * Protocol types suggested for a system in a ticket: the ticket type is listed in `ticketTypes`
+ * and the Anlagenart in `systemTypes` (or `systemTypes` is empty).
+ */
+export function suggestedProtocolTypes<T extends Pick<IProtocolType, "systemTypes" | "ticketTypes">>(
+    protocolTypes: T[], ticketType: string, systemType?: string | null,
+): T[] {
+    return protocolTypes.filter(type =>
+        (type.ticketTypes ?? []).includes(ticketType)
+        && (!type.systemTypes?.length || (!!systemType && type.systemTypes.includes(systemType))));
 }
 
 // ============================================================================
@@ -94,6 +113,9 @@ export interface ISystemProtocol {
 
     completedAt?: Date;
     completedBy?: string;
+
+    /** Ticket (Vorgang) the protocol was captured in (optional) */
+    ticket?: string;
 
     /** Version 1, 2, … – a correction of a completed protocol is a new version */
     version: number;

@@ -8,6 +8,7 @@ import {ICustomer} from "../definations/Customer";
 import {CustomerObject} from "../definations/CustomerObject";
 import {IUser} from "../definations/User";
 import {StatusListFilter} from "../definations/helper/EntryStatus";
+import {IQualificationOption} from "../definations/Qualification";
 
 export interface ISystemEntities {
     customers: Record<string, IDatabaseEntry<ICustomer>>;
@@ -30,6 +31,8 @@ export interface ISystemDefinitions {
     unitTypes: IDatabaseEntry<IUnitType>[];
     systemTypes: IDatabaseEntry<ISystemType>[];
     protocolTypes: IDatabaseEntry<IProtocolType>[];
+    /** Qualification list (names only) – for the required qualifications of Anlagenarten / systems */
+    qualificationTypes: IQualificationOption[];
 }
 export type SystemDefinitionsResponse = IDefaultResponse<ISystemDefinitions>;
 

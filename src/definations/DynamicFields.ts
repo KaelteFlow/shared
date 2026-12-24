@@ -67,6 +67,24 @@ export const DynamicFieldTypeLabels: Record<DynamicFieldType, string> = {
     switch: "Umschaltung",
 };
 
+/**
+ * Proposals of a text field while typing; any other text can still be entered.
+ * `manufacturers`: names of the manufacturer list (Hersteller, administration) – new names stay text until taken over.
+ */
+/**
+ * Meaning of a text field in requests to manufacturers / suppliers ("Typ", "Seriennummer") – set at the field like the
+ * manufacturer (`suggestions: "manufacturers"`). Only marked fields go into the table of a request.
+ */
+export type DynamicFieldRequestRole = "model" | "serial";
+export const DynamicFieldRequestRoles: DynamicFieldRequestRole[] = ["model", "serial"];
+export const DynamicFieldRequestRoleLabels: Record<DynamicFieldRequestRole, string> = { model: "Typ", serial: "Seriennummer" };
+
+export type DynamicFieldSuggestions = "manufacturers";
+export const DynamicFieldSuggestionsList: DynamicFieldSuggestions[] = ["manufacturers"];
+export const DynamicFieldSuggestionLabels: Record<DynamicFieldSuggestions, string> = {
+    manufacturers: "Hersteller (aus der Herstellerliste)",
+};
+
 /** Hard validation: the value is rejected. */
 export interface IValidation {
     value_min?: number;
@@ -108,6 +126,15 @@ export interface IStrictDynamicField<T extends DynamicFieldInputType = "number" 
     defaultValue?: DynamicValue;
     /** Number fields: calculated instead of typed in (read-only in the form) */
     compute?: DynamicComputation;
+    /** Text fields: proposals while typing (e.g. manufacturer names) */
+    suggestions?: DynamicFieldSuggestions;
+    /** Text fields: "Typ" / "Seriennummer" in requests to manufacturers / suppliers */
+    requestRole?: DynamicFieldRequestRole;
+    /**
+     * Text fields that were a selection before (`to-manufacturer-field`): option id → name. Values that still carry an
+     * old option id (changes made offline before the conversion, cached data) are read as the name.
+     */
+    legacyOptions?: Record<string, string>;
 }
 
 /**
@@ -489,7 +516,7 @@ export function validateDynamicValues(
             if (!options.some(option => option._id === String(raw))) { errors[field._id] = "Ungültige Auswahl"; continue; }
             values[field._id] = String(raw);
         } else {
-            const value = String(raw).trim();
+            const value = (field.type === "string" ? field.legacyOptions?.[String(raw)] : undefined) ?? String(raw).trim();
             if (validation.length_min !== undefined && value.length < validation.length_min) { errors[field._id] = `Mindestens ${validation.length_min} Zeichen`; continue; }
             if (validation.length_max !== undefined && value.length > validation.length_max) { errors[field._id] = `Höchstens ${validation.length_max} Zeichen`; continue; }
             if (validation.regex) {
@@ -539,6 +566,8 @@ export interface ISystemType {
      * When the type is assigned to a system, the missing units are created automatically. 0 / missing = allowed, not created.
      */
     unitCounts?: Record<string, number>;
+    /** Qualifications (ids of the qualification list) a technician needs for systems of this type (tickets) */
+    requiredQualifications?: string[];
 }
 
 /**

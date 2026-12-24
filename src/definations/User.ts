@@ -42,8 +42,23 @@ export interface IUser {
      * Kept for later checks only, it isn't listed anywhere.
      */
     businessCard?: string;
+
+    /**
+     * Deactivated accounts can't log in and are hidden in lists and selections. They are never deleted, so histories
+     * stay readable (`DELETE /users/:id` deactivates). Missing / `null` = active.
+     */
+    deactivatedAt?: Date | null;
+    /** Account that deactivated it */
+    deactivatedBy?: string;
+    /** Personal data removed (only external accounts, can't be undone) */
+    anonymizedAt?: Date | null;
 }
 
-/** Filter chips of the account list: all or one account type. */
-export type UserListFilter = "all" | UserType;
-export const UserListFilters: UserListFilter[] = ["all", "admin_account", "account", "shadow_account"];
+/** Error code of a login / action refused because the account is deactivated */
+export const ACCOUNT_DEACTIVATED = "ACCOUNT_DEACTIVATED";
+/** Name of anonymized accounts */
+export const ANONYMIZED_ACCOUNT_NAME = "Anonymisierter Account";
+
+/** Filter chips of the account list: all or one account type (active accounts), or the deactivated ones. */
+export type UserListFilter = "all" | UserType | "deactivated";
+export const UserListFilters: UserListFilter[] = ["all", "admin_account", "account", "shadow_account", "deactivated"];

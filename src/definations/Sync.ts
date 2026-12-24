@@ -63,6 +63,15 @@ export interface ISyncPendingItem {
     createdAt: string;
 }
 
+/** Master data the user keeps on the device (core and modules) */
+export interface ISyncListState {
+    id: string;
+    label: string;
+    count: number;
+    /** Missing = not complete yet */
+    loadedAt?: string;
+}
+
 export interface ISyncDevice {
     /** Created by the device (UUID) */
     device: string;
@@ -72,14 +81,19 @@ export interface ISyncDevice {
     platform: string;
     appVersion: string;
     pending: ISyncPendingItem[];
+    /** Missing: older app version */
+    lists?: ISyncListState[];
     /** Last report of the list */
     reportedAt: string;
 }
 
-/** list = report the list again, sync = send everything that is waiting, repeat = check a synchronization and send what is missing again */
-export type SyncCommandType = "list" | "sync" | "repeat";
-export const SyncCommandTypes: SyncCommandType[] = ["list", "sync", "repeat"];
-export const SyncCommandTypeLabels: Record<SyncCommandType, string> = { list: "Liste anfordern", sync: "Synchronisieren", repeat: "Wiederholen" };
+/**
+ * list = report the list again, sync = send everything that is waiting, repeat = check a synchronization and send what
+ * is missing again, reload = load the master data for working offline again, release = give the offline license back (only with nothing left to send)
+ */
+export type SyncCommandType = "list" | "sync" | "repeat" | "reload" | "release";
+export const SyncCommandTypes: SyncCommandType[] = ["list", "sync", "repeat", "reload", "release"];
+export const SyncCommandTypeLabels: Record<SyncCommandType, string> = { list: "Liste anfordern", sync: "Synchronisieren", repeat: "Wiederholen", reload: "Stammdaten neu laden", release: "Lizenz entfernen" };
 
 export type SyncCommandStatus = "waiting" | "done" | "failed";
 
@@ -95,7 +109,46 @@ export interface ISyncCommand {
     finishedAt?: string;
 }
 
+/** Offline license of a device, as the device gets it */
+export interface IOfflineGrant {
+    /** The server accepts the changes of this device */
+    assigned: boolean;
+    /** It may work offline (assigned, and the license includes enough devices) */
+    usable: boolean;
+    /**
+     * Only if usable: permission signed by the server (`kf-offline+jwt`), valid for `OFFLINE_LEASE_DAYS`. The device
+     * renews it with every report, so without connection it can't work longer than that after the license was taken away.
+     */
+    lease?: string;
+}
+
+export const OFFLINE_LEASE_DAYS = 14;
+
+/** The license was given free without the device */
+export interface IOfflineLicenseLoss {
+    at: string;
+    reportedBy: string;
+    /** Changes that were not transferred according to the last report */
+    pending: number;
+}
+
+/** Offline license of a device for the administration */
+export interface IOfflineLicense extends Omit<IOfflineGrant, "lease"> {
+    /** Reported as lost, until it gets a license again */
+    lost?: IOfflineLicenseLoss;
+    assignedAt?: string;
+    assignedBy?: string;
+    /** The device was asked to give it back */
+    releasing: boolean;
+    /** Why the last attempt to remove it failed */
+    error?: string;
+}
+
+/** 403: the device has no offline license, its changes are not accepted */
+export const OFFLINE_NOT_ASSIGNED = "OFFLINE_NOT_ASSIGNED";
+
 export type SyncDeviceEntry = IDatabaseEntry<ISyncDevice> & {
+    offline: IOfflineLicense;
     /** Connected at the moment */
     online: boolean;
     /** Commands the device has not executed yet */

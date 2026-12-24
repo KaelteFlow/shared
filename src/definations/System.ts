@@ -56,6 +56,11 @@ export interface ISystem {
     values?: DynamicValues;
     /** Photo of the nameplate (file id, purpose "nameplate") – kept for later checks of the recognized master data */
     nameplate?: string;
+    /**
+     * Qualifications a technician needs for this system (tickets). Replaces the list of the Anlagenart;
+     * missing = the one of the Anlagenart. Own company (PUT_SYSTEM_DATA).
+     */
+    requiredQualifications?: string[];
 }
 
 /**

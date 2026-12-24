@@ -5,8 +5,8 @@ import {IFineGradedScopeContext, ScopeName} from "./Scopes";
  * if that never happens they are deleted automatically after 24 h, and they are deleted together with the owner.
  * Files without purpose (e.g. Tool Pool images) are never cleaned up automatically.
  */
-export type FilePurpose = "business-card" | "nameplate" | "protocol" | "qualification";
-export const FilePurposes: FilePurpose[] = ["business-card", "nameplate", "protocol", "qualification"];
+export type FilePurpose = "business-card" | "nameplate" | "nameplate-template" | "protocol" | "qualification" | "ticket";
+export const FilePurposes: FilePurpose[] = ["business-card", "nameplate", "nameplate-template", "protocol", "qualification", "ticket"];
 
 /** Owner of a file (e.g. `{ kind: "user", id, field: "businessCard" }`). */
 export interface IFileAttachment {

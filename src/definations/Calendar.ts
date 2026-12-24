@@ -41,6 +41,10 @@ export interface ICalendarEvent {
     /** Marked private / confidential in the calendar. */
     private: boolean;
     showAs?: CalendarShowAs;
+    /** Start of the text (to find a ticket number) */
+    bodyPreview?: string;
+    /** Data as the calendar delivered it (Microsoft Graph event) – to see how it can be linked to a ticket */
+    raw?: Record<string, unknown>;
 }
 
 /** Event written into a calendar. */
